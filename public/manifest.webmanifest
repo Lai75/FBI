@@ -1,0 +1,18 @@
+{
+  "name": "FBI 情报库",
+  "short_name": "FBI",
+  "description": "好友多空间共享聊天记录与截图私密档案库",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf6ee",
+  "theme_color": "#92400e",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

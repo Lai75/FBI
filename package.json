@@ -1,15 +1,20 @@
 {
-  "name": "liaohuiyi",
-  "version": "1.0.0",
-  "description": "私人聊天回忆助手 - 本地单机版 (Sprint 1: 原文私密库)",
+  "name": "fbi-vault",
+  "version": "2.0.0",
+  "description": "FBI — 多空间好友共享聊天与截图情报库（手机优先 · 聚会秒翻）",
   "private": true,
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test test/fbi.test.js"
   },
   "dependencies": {
+    "adm-zip": "^0.5.16",
+    "archiver": "^7.0.1",
     "better-sqlite3": "^11.3.0",
     "express": "^4.19.2",
-    "multer": "^1.4.5-lts.1"
+    "multer": "^1.4.5-lts.1",
+    "sharp": "^0.33.5",
+    "tesseract.js": "^5.1.1"
   }
 }
