@@ -5,11 +5,12 @@
   "compatibility_date": "2026-12-01",
   // 前端静态文件；/api/* 没有对应文件，会交给 Worker 处理
   "assets": { "directory": "./public" },
-  // D1 和 KV 不写 id：第一次部署时 wrangler 会按名字自动创建
+  // 第一次部署时自动创建的 D1 和 KV，固定 id 以免自动部署时找错
   "d1_databases": [
-    { "binding": "DB", "database_name": "fbi", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "fbi",
+      "database_id": "b35c4a25-d2ce-4077-bd3b-4bcb9a2d2184", "migrations_dir": "migrations" }
   ],
-  "kv_namespaces": [{ "binding": "PHOTOS" }],
+  "kv_namespaces": [{ "binding": "PHOTOS", "id": "27f4d63352044b9088cd318dca3715ee" }],
   // 每天凌晨 3 点 (UTC) 清理回收站里超过 30 天的记录和过期登录
   "triggers": { "crons": ["0 3 * * *"] },
   "observability": { "enabled": true }
