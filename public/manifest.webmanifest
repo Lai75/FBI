@@ -4,8 +4,8 @@
   "description": "好友多空间共享聊天记录与截图私密档案库",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fbf6ee",
-  "theme_color": "#92400e",
+  "background_color": "#ece3cf",
+  "theme_color": "#172840",
   "orientation": "portrait-primary",
   "icons": [
     {
