@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
-  <meta name="theme-color" content="#92400e" />
+  <meta name="theme-color" content="#22395a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="FBI" />
@@ -29,7 +29,6 @@
         </svg>
         <div>
           <h1>FBI 档案局</h1>
-          <p id="auth-subtitle" class="muted">私密好友共享 · 聚会秒翻聊天与截图</p>
         </div>
       </div>
 
@@ -38,22 +37,21 @@
       <!-- 站长首次初始化表单 -->
       <form id="form-setup" class="auth-form hidden">
         <h2>创建首个站长账号</h2>
-        <p class="muted small-text">注册后将自动为你创建「个人私密库」，之后你可以无限新建好友共享空间并发邀请链接拉朋友进组。</p>
         <div id="setup-bootstrap-row" class="field-row hidden">
-          <label for="setup-bootstrap">部署保护口令（SITE_PASSWORD）</label>
-          <input type="password" id="setup-bootstrap" placeholder="输入服务器环境变量中的口令" autocomplete="off" />
+          <label for="setup-bootstrap">初始化口令</label>
+          <input type="password" id="setup-bootstrap" autocomplete="off" />
         </div>
         <div class="field-row">
-          <label for="setup-username">登录账号 *</label>
-          <input type="text" id="setup-username" placeholder="例如：lai" required autocomplete="username" />
+          <label for="setup-username">账号</label>
+          <input type="text" id="setup-username" required autocomplete="username" />
         </div>
         <div class="field-row">
-          <label for="setup-display">显示昵称（空间里大家看到的名字）</label>
-          <input type="text" id="setup-display" placeholder="例如：阿赖" />
+          <label for="setup-display">昵称</label>
+          <input type="text" id="setup-display" />
         </div>
         <div class="field-row">
-          <label for="setup-password">登录密码（至少 4 位，亦用于解除聚会传阅锁）*</label>
-          <input type="password" id="setup-password" placeholder="至少 4 位字符或数字" required autocomplete="new-password" />
+          <label for="setup-password">密码</label>
+          <input type="password" id="setup-password" minlength="4" required autocomplete="new-password" />
         </div>
         <div id="setup-error" class="error hidden"></div>
         <button type="submit" class="btn btn-primary btn-block">完成初始化并进入</button>
@@ -61,21 +59,21 @@
 
       <!-- 登录 / 受邀注册切换标签 -->
       <div id="auth-tabs" class="seg-tabs hidden">
-        <button type="button" class="seg-tab is-active" data-auth-tab="login">账号登录</button>
-        <button type="button" class="seg-tab" data-auth-tab="register">受邀新朋友注册</button>
+        <button type="button" class="seg-tab is-active" data-auth-tab="login">登录</button>
+        <button type="button" class="seg-tab" data-auth-tab="register">注册</button>
       </div>
 
       <!-- 登录表单 -->
       <form id="form-login" class="auth-form hidden">
         <div class="field-row">
           <label for="login-username">账号</label>
-          <input type="text" id="login-username" placeholder="输入你的登录账号" required autocomplete="username" />
+          <input type="text" id="login-username" required autocomplete="username" />
         </div>
         <div class="field-row">
           <label for="login-password">密码</label>
-          <input type="password" id="login-password" placeholder="输入密码" required autocomplete="current-password" />
+          <input type="password" id="login-password" required autocomplete="current-password" />
         </div>
-        <div id="login-invite-hint" class="muted small-text hidden">登录后将自动把你加入受邀的共享空间。</div>
+        <div id="login-invite-hint" class="muted small-text hidden">登录后自动加入空间</div>
         <div id="login-error" class="error hidden"></div>
         <button type="submit" class="btn btn-primary btn-block">进入 FBI</button>
       </form>
@@ -83,20 +81,20 @@
       <!-- 受邀好友注册表单 -->
       <form id="form-register" class="auth-form hidden">
         <div class="field-row">
-          <label for="reg-invite">6 位空间邀请码 *</label>
-          <input type="text" id="reg-invite" placeholder="例如：K9P2X7" maxlength="12" required style="text-transform:uppercase;letter-spacing:2px;font-weight:600;" />
+          <label for="reg-invite">邀请码</label>
+          <input type="text" id="reg-invite" maxlength="12" required style="text-transform:uppercase;letter-spacing:2px;font-weight:600;" />
         </div>
         <div class="field-row">
-          <label for="reg-username">设置登录账号 *</label>
-          <input type="text" id="reg-username" placeholder="字母或昵称，2～32 位" required autocomplete="username" />
+          <label for="reg-username">账号</label>
+          <input type="text" id="reg-username" required autocomplete="username" />
         </div>
         <div class="field-row">
-          <label for="reg-display">你的显示昵称（传图时会显示是谁传的）</label>
-          <input type="text" id="reg-display" placeholder="例如：小美" />
+          <label for="reg-display">昵称</label>
+          <input type="text" id="reg-display" />
         </div>
         <div class="field-row">
-          <label for="reg-password">设置密码（至少 4 位）*</label>
-          <input type="password" id="reg-password" placeholder="至少 4 位字符或数字" required autocomplete="new-password" />
+          <label for="reg-password">密码</label>
+          <input type="password" id="reg-password" minlength="4" required autocomplete="new-password" />
         </div>
         <div id="reg-error" class="error hidden"></div>
         <button type="submit" class="btn btn-primary btn-block">注册并加入空间</button>
@@ -141,11 +139,7 @@
         <div class="view-header-row">
           <div>
             <h1 id="people-space-title">人物档案墙</h1>
-            <p id="people-space-desc" class="subtitle">点进任意人物查看或直接添加关于 TA 的聊天记录与照片。</p>
-          </div>
-          <div class="header-actions">
-            <button type="button" id="btn-new-person" class="btn btn-outline">+ 新建人物</button>
-            <button type="button" id="btn-quick-record-top" class="btn btn-primary">+ 随手存</button>
+            <p id="people-space-desc" class="subtitle"></p>
           </div>
         </div>
 
@@ -154,7 +148,7 @@
         <div id="unassigned-banner" class="unassigned-card hidden">
           <div>
             <strong>还有 <span id="unassigned-count">0</span> 条未指定人物的随手存记录</strong>
-            <p class="muted small-text">点此查看并补充归类</p>
+            
           </div>
           <span class="chevron">›</span>
         </div>
@@ -169,7 +163,8 @@
             <div class="person-hero-info">
               <div class="person-title-row">
                 <h1 id="person-detail-name"></h1>
-                <button type="button" id="btn-edit-person" class="btn btn-ghost btn-xs">改名/别名</button>
+                <button type="button" id="btn-edit-person" class="btn btn-ghost btn-xs">编辑</button>
+                <button type="button" id="btn-delete-person" class="btn btn-ghost btn-xs">删除</button>
               </div>
               <div id="person-detail-alias" class="muted small-text"></div>
               <div id="person-detail-stats" class="muted small-text"></div>
@@ -210,7 +205,6 @@
         <div class="view-header-row">
           <div>
             <h1>最新动态</h1>
-            <p class="subtitle">本空间所有成员汇总的图文与聊天记录。</p>
           </div>
         </div>
 
@@ -224,7 +218,6 @@
         <div class="view-header-row">
           <div>
             <h1 id="compose-heading">随手存一条</h1>
-            <p class="subtitle">选截图、勾人物，一键存入当前空间。</p>
           </div>
         </div>
 
@@ -237,13 +230,13 @@
 
           <!-- 1. 截图与照片上传 + 实时缩略图网格 -->
           <div class="field-block">
-            <label class="block-label">聊天截图 / 照片（支持多选、拖拽、电脑 Ctrl+V 直接粘贴）</label>
+            <label class="block-label">截图 / 照片</label>
             <div id="compose-dropzone" class="photo-dropzone">
               <input type="file" id="compose-photo-input" accept="image/*,.heic,.heif" multiple class="sr-only" />
               <div class="dropzone-prompt">
                 <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-5-5L5 19"/></svg>
-                <span>点此从手机相册选图（可多张）</span>
-                <span class="muted small-text">后台自动离线识别图内文字，不写备注以后也能搜到</span>
+                <span>选图</span>
+                
               </div>
             </div>
             <div id="compose-photo-previews" class="compose-thumb-grid hidden"></div>
@@ -251,47 +244,47 @@
 
           <!-- 2. 关于谁？（多选人物胶囊 + 秒建新人物） -->
           <div class="field-block">
-            <label class="block-label">关于谁？（可点选多个人物）</label>
+            <label class="block-label">人物</label>
             <div id="compose-contact-chips" class="selectable-chips"></div>
             <div class="quick-inline-add">
-              <input type="text" id="compose-new-contact" placeholder="输入新人物名字，回车添加…" />
+              <input type="text" id="compose-new-contact" placeholder="新人物，回车添加" />
               <button type="button" id="btn-compose-add-contact" class="btn btn-sm btn-outline">+ 添加人物</button>
             </div>
           </div>
 
           <!-- 3. 话题小标签（多选 #标签 + 秒建新标签） -->
           <div class="field-block">
-            <label class="block-label">话题标签（可选，方便聚会按梗翻找）</label>
+            <label class="block-label">标签</label>
             <div id="compose-tag-chips" class="selectable-chips"></div>
             <div class="quick-inline-add">
-              <input type="text" id="compose-new-tag" placeholder="例如：名场面 / 约饭 / 黑历史" />
+              <input type="text" id="compose-new-tag" placeholder="新标签，回车添加" />
               <button type="button" id="btn-compose-add-tag" class="btn btn-sm btn-outline">+ #标签</button>
             </div>
           </div>
 
           <!-- 4. 备注或聊天文字 -->
           <div class="field-block">
-            <label class="block-label" for="compose-note">随手备注 / 粘贴原话（可选）</label>
-            <textarea id="compose-note" rows="3" placeholder="写一句前因后果，或者直接把聊天文字粘贴在这里…"></textarea>
+            <label class="block-label" for="compose-note">备注</label>
+            <textarea id="compose-note" rows="3" ></textarea>
           </div>
 
           <!-- 5. 标题（选填折叠）与高级聊天气泡解析（按需开启） -->
           <details class="optional-details">
-            <summary>更多选项：自定义标题 / 解析为左右聊天气泡 / 上传 .txt .csv</summary>
+            <summary>更多选项</summary>
             <div class="optional-body">
               <div class="field-row">
-                <label for="compose-title">自定义标题（不填会自动生成）</label>
-                <input type="text" id="compose-title" placeholder="例如：跨年聚会名场面" />
+                <label for="compose-title">标题</label>
+                <input type="text" id="compose-title" placeholder="不填自动生成" />
               </div>
               <div class="field-row">
-                <label for="compose-source">来源说明（可选）</label>
-                <input type="text" id="compose-source" placeholder="例如：微信群聊 / 小美提供" />
+                <label for="compose-source">来源</label>
+                <input type="text" id="compose-source"  />
               </div>
 
               <div class="bubble-parser-box">
                 <div class="bubble-parser-head">
                   <strong>结构化聊天气泡解析（可选）</strong>
-                  <span class="muted small-text">上传微信导出 .txt/.csv（自动兼容 UTF-8 与 GBK）或将上方粘贴的多行对话拆成左右气泡</span>
+                  <span class="muted small-text">.txt / .csv</span>
                 </div>
                 <div class="bubble-parser-controls">
                   <input type="file" id="compose-chat-file" accept=".txt,.csv" />
@@ -323,13 +316,12 @@
         <div class="view-header-row">
           <div>
             <h1>搜索线索</h1>
-            <p class="subtitle">搜一句话、一个词、人物或标签，连截图里的聊天字也能搜出来。</p>
           </div>
         </div>
 
         <form id="form-search" class="search-panel">
           <div class="search-bar-main">
-            <input type="search" id="search-q" placeholder="输入关键词（如：海底捞、搬家、请客…）按回车搜索" />
+            <input type="search" id="search-q" placeholder="搜索" />
             <button type="submit" class="btn btn-primary">搜索</button>
           </div>
           <div class="search-filters-grid">
@@ -380,27 +372,27 @@
               <input type="text" id="edit-title" />
             </div>
             <div class="field-row">
-              <label for="edit-note">备注 / 背景说明</label>
+              <label for="edit-note">备注</label>
               <textarea id="edit-note" rows="3"></textarea>
             </div>
             <div class="field-row">
-              <label>关联人物（点选增删）</label>
+              <label>人物</label>
               <div id="edit-contact-chips" class="selectable-chips"></div>
               <div class="quick-inline-add">
-                <input type="text" id="edit-new-contact" placeholder="新增人物名…" />
+                <input type="text" id="edit-new-contact" placeholder="新人物" />
                 <button type="button" id="btn-edit-add-contact" class="btn btn-xs btn-outline">+ 人物</button>
               </div>
             </div>
             <div class="field-row">
-              <label>话题标签（点选增删）</label>
+              <label>标签</label>
               <div id="edit-tag-chips" class="selectable-chips"></div>
               <div class="quick-inline-add">
-                <input type="text" id="edit-new-tag" placeholder="新增 #标签…" />
+                <input type="text" id="edit-new-tag" placeholder="新标签" />
                 <button type="button" id="btn-edit-add-tag" class="btn btn-xs btn-outline">+ 标签</button>
               </div>
             </div>
             <div id="edit-sender-row" class="field-row hidden">
-              <label for="edit-primary-sender">聊天气泡右侧视角（我）</label>
+              <label for="edit-primary-sender">右侧是谁（我）</label>
               <select id="edit-primary-sender"></select>
             </div>
             <div class="actions">
@@ -430,23 +422,23 @@
 
           <!-- 底部共创追加区：空间里任何朋友都能继续往里补截图或补文字 -->
           <div id="detail-co-add" class="co-add-panel">
-            <h3>继续往这条档案里添料</h3>
+            <h3>补充</h3>
             <div class="co-add-photos-row">
               <label class="btn btn-outline btn-sm file-btn">
-                📷 追加截图 / 照片
+                📷 加图
                 <input type="file" id="detail-add-photos-input" accept="image/*,.heic,.heif" multiple class="sr-only" />
               </label>
               <span id="detail-uploading-hint" class="muted small-text hidden">上传中…</span>
             </div>
 
             <div class="co-add-text-row">
-              <textarea id="detail-add-text-input" rows="2" placeholder="补充一句吐槽线索，或粘贴一段新聊天记录…"></textarea>
+              <textarea id="detail-add-text-input" rows="2" placeholder="补充内容"></textarea>
               <div class="co-add-text-actions">
                 <label class="small-text muted">
                   <input type="checkbox" id="detail-parse-as-chat" />
-                  按多行聊天记录解析气泡
+                  解析为聊天气泡
                 </label>
-                <button type="button" id="btn-detail-add-text" class="btn btn-sm btn-primary">发送补充</button>
+                <button type="button" id="btn-detail-add-text" class="btn btn-sm btn-primary">发送</button>
               </div>
             </div>
           </div>
@@ -458,7 +450,6 @@
         <div class="view-header-row">
           <div>
             <h1>空间与设置</h1>
-            <p class="subtitle">管理共享空间成员、整包备份、截图文字识别与回收站。</p>
           </div>
         </div>
 
@@ -470,9 +461,9 @@
           </div>
           <div id="manage-space-members" class="members-list"></div>
           <div class="manage-actions-wrap">
-            <button type="button" id="btn-manage-invite" class="btn btn-primary btn-sm">+ 生成邀请链接拉好友</button>
+            <button type="button" id="btn-manage-invite" class="btn btn-primary btn-sm">+ 邀请好友</button>
             <button type="button" id="btn-manage-rename-space" class="btn btn-outline btn-sm">空间改名</button>
-            <button type="button" id="btn-export-space-zip" class="btn btn-outline btn-sm">导出本空间 ZIP (含原图)</button>
+            <button type="button" id="btn-export-space-zip" class="btn btn-outline btn-sm">导出本空间</button>
             <button type="button" id="btn-leave-space" class="btn btn-danger btn-sm hidden">退出/解散该共享空间</button>
           </div>
         </div>
@@ -480,8 +471,8 @@
         <!-- 截图离线 OCR 状态卡片 -->
         <div class="manage-card">
           <div class="manage-card-head">
-            <h2>截图文字识别（在手机上识别）</h2>
-            <button type="button" id="btn-ocr-retry" class="btn btn-xs btn-outline">重新扫描未识别图片</button>
+            <h2>文字识别</h2>
+            <button type="button" id="btn-ocr-retry" class="btn btn-xs btn-outline">重新识别</button>
           </div>
           <p id="manage-ocr-status" class="muted small-text">正在读取识别状态…</p>
         </div>
@@ -489,26 +480,31 @@
         <!-- 站长专属：全站整包备份与一键恢复 -->
         <div id="manage-admin-card" class="manage-card hidden">
           <div class="manage-card-head">
-            <h2>站长全站备份与恢复</h2>
+            <h2>全站备份</h2>
             <span class="badge badge-ok">站长权限</span>
           </div>
-          <p class="muted small-text">打包下载所有用户、全部共享空间及所有聊天截图原图，换云服务器时可一键无损恢复。</p>
           <div class="manage-actions-wrap">
-            <button type="button" id="btn-export-full-zip" class="btn btn-primary btn-sm">下载全站完整备份 (.zip)</button>
+            <button type="button" id="btn-export-full-zip" class="btn btn-primary btn-sm">下载备份</button>
             <label class="btn btn-outline btn-sm file-btn">
-              从 .zip 备份恢复
+              从备份恢复
               <input type="file" id="input-restore-zip" accept=".zip" class="sr-only" />
             </label>
           </div>
         </div>
 
+        <!-- 本空间话题标签 -->
+        <div class="manage-card">
+          <div class="manage-card-head"><h2>话题标签</h2></div>
+          <div id="manage-tags-list" class="members-list"></div>
+        </div>
+
         <!-- 本空间回收站 -->
         <div class="manage-card">
           <div class="manage-card-head">
-            <h2>本空间回收站</h2>
-            <button type="button" id="btn-empty-trash" class="btn btn-xs btn-danger">一键清空回收站</button>
+            <h2>回收站</h2>
+            <button type="button" id="btn-empty-trash" class="btn btn-xs btn-danger">清空</button>
           </div>
-          <p class="muted small-text">删除的记录、照片和人物保留 30 天，空间成员均可在此恢复。</p>
+          <p class="muted small-text">保留 30 天</p>
           <div id="manage-trash-content" class="trash-container"></div>
         </div>
 
@@ -519,7 +515,8 @@
             <span id="manage-user-label" class="muted small-text"></span>
           </div>
           <div class="manage-actions-wrap">
-            <button type="button" id="btn-change-nickname" class="btn btn-outline btn-sm">修改显示昵称</button>
+            <button type="button" id="btn-change-nickname" class="btn btn-outline btn-sm">改昵称</button>
+            <button type="button" id="btn-change-password" class="btn btn-outline btn-sm">改密码</button>
             <button type="button" id="btn-logout" class="btn btn-danger btn-sm">退出登录</button>
           </div>
         </div>
@@ -559,17 +556,16 @@
         <h2>切换或新建空间</h2>
         <button type="button" class="btn-icon" data-close-modal="modal-spaces">✕</button>
       </div>
-      <p class="muted small-text">不同空间的人物墙、照片与聊天记录完全隔离，你可以和不同圈子的朋友各开一个空间。</p>
       <div id="spaces-list" class="spaces-list"></div>
 
       <div class="modal-divider"></div>
       <form id="form-create-space" class="inline-form">
-        <input type="text" id="new-space-name" placeholder="新建共享空间（如：四人情报局 / 高中闺蜜团）" required />
+        <input type="text" id="new-space-name" placeholder="新空间名字" required />
         <button type="submit" class="btn btn-primary btn-sm">+ 新建</button>
       </form>
 
       <form id="form-join-space" class="inline-form" style="margin-top:8px;">
-        <input type="text" id="join-space-code" placeholder="输入朋友给的 6 位邀请码进组" maxlength="12" style="text-transform:uppercase;" required />
+        <input type="text" id="join-space-code" placeholder="邀请码" maxlength="12" style="text-transform:uppercase;" required />
         <button type="submit" class="btn btn-outline btn-sm">加入空间</button>
       </form>
     </div>
@@ -582,7 +578,7 @@
         <h2 id="invite-modal-title">邀请好友加入空间</h2>
         <button type="button" class="btn-icon" data-close-modal="modal-invite">✕</button>
       </div>
-      <p class="muted small-text">把下方邀请链接发到你们的微信群/私聊，朋友点开即可注册账号并直接进入这个空间一起看、一起加图。</p>
+      <p class="muted small-text">把链接发给朋友，点开即可加入。</p>
       <div id="invite-result-box" class="invite-result-box hidden">
         <div class="invite-code-big" id="invite-code-display"></div>
         <input type="text" id="invite-link-input" readonly />
@@ -597,10 +593,9 @@
   <div id="modal-copy-space" class="modal-backdrop hidden">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h2>复制独立副本到其他空间</h2>
+        <h2>复制到其他空间</h2>
         <button type="button" class="btn-icon" data-close-modal="modal-copy-space">✕</button>
       </div>
-      <p class="muted small-text">复制后在目标空间生成完全独立的记录与图片副本，后续两边各自增删不会串台泄密。</p>
       <div id="copy-target-spaces" class="spaces-list"></div>
     </div>
   </div>
@@ -640,12 +635,12 @@
         <button type="button" id="btn-viewer-drawer-close" class="btn-icon">✕</button>
       </div>
       <div class="field-row">
-        <label for="viewer-caption-input">图片一句话说明</label>
-        <input type="text" id="viewer-caption-input" placeholder="给这张图加个备注…" />
+        <label for="viewer-caption-input">说明</label>
+        <input type="text" id="viewer-caption-input"  />
       </div>
       <div class="field-row">
-        <label for="viewer-ocr-input">识别到的图内文字（可手动修正供以后搜索）</label>
-        <textarea id="viewer-ocr-input" rows="4" placeholder="后台正在识别或暂无文字…"></textarea>
+        <label for="viewer-ocr-input">图中文字</label>
+        <textarea id="viewer-ocr-input" rows="4" ></textarea>
       </div>
       <button type="button" id="btn-viewer-save-meta" class="btn btn-primary btn-sm">保存图片文字</button>
     </div>
@@ -654,8 +649,8 @@
     <div id="viewer-unlock-modal" class="viewer-unlock-modal hidden">
       <form id="form-viewer-unlock" class="viewer-unlock-box">
         <h3>解除聚会传阅锁</h3>
-        <p class="muted small-text">请输入当前登录账号（<span id="unlock-user-name"></span>）的登录密码：</p>
-        <input type="password" id="viewer-unlock-pwd" placeholder="输入登录密码" required autocomplete="current-password" />
+        <p class="muted small-text"><span id="unlock-user-name"></span> 的密码</p>
+        <input type="password" id="viewer-unlock-pwd" required autocomplete="current-password" />
         <div id="viewer-unlock-error" class="error hidden"></div>
         <div class="actions">
           <button type="button" id="btn-unlock-cancel" class="btn btn-sm">继续传阅</button>

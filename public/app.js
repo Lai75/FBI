@@ -261,7 +261,7 @@
       state.spaces = data.spaces;
       saveSelectedSpace(data.defaultSpaceId);
       enterAppShell();
-      showToast('欢迎站长！可随时点左上角新建好友共享空间');
+      showToast('欢迎！');
     } catch (err) {
       errEl.textContent = err.message;
       errEl.classList.remove('hidden');
@@ -315,7 +315,7 @@
       if (data.joinedSpaceId) saveSelectedSpace(data.joinedSpaceId);
       clearInviteFromUrl();
       enterAppShell();
-      showToast('注册成功，已进入好友共享空间！');
+      showToast('注册成功');
     } catch (err) {
       errEl.textContent = err.message;
       errEl.classList.remove('hidden');
@@ -447,7 +447,7 @@
       document.getElementById('modal-spaces').classList.add('hidden');
       renderTopbar();
       navigateTo('people');
-      showToast(`共享空间「${name}」已创建，点右上角可邀请好友！`);
+      showToast(`已创建「${name}」`);
     } catch (err) {
       showToast(err.message);
     }
@@ -480,7 +480,7 @@
   async function openInviteModal() {
     const sp = getCurrentSpace();
     if (!sp || sp.is_personal) {
-      showToast('请先切换到共享空间或新建一个共享空间再邀请好友');
+      showToast('个人私密库不能邀请，请先切到共享空间');
       return;
     }
     document.getElementById('invite-modal-title').textContent = `邀请好友加入「${sp.name}」`;
@@ -558,7 +558,7 @@
     const shareText = `快来加入我们的 FBI 共享空间「${sp ? sp.name : ''}」！点链接直接进入：${link} （邀请码：${code}）`;
     try {
       await navigator.clipboard.writeText(shareText);
-      showToast('已复制邀请链接，直接去微信粘贴发给朋友吧！');
+      showToast('已复制邀请链接');
     } catch (e) {
       document.getElementById('invite-link-input').select();
       document.execCommand('copy');
@@ -614,8 +614,8 @@
       ? '我的人物档案墙'
       : `${sp.name} · 人物档案墙`;
     document.getElementById('people-space-desc').textContent = sp.is_personal
-      ? '仅你自己可见的私密人物档案。'
-      : `本空间 ${(sp.members || []).length} 位好友共享，点进任意人物大家都能查看和直接添料。`;
+      ? '仅自己可见'
+      : `${(sp.members || []).length} 人共享`;
 
     const grid = document.getElementById('people-grid');
     grid.innerHTML = '<p class="muted">加载中…</p>';
@@ -683,14 +683,12 @@
       });
       await refreshSpaceMeta();
       openPersonDetail(contact);
-      showToast(`已创建「${contact.name}」档案夹，现在可以直接往里面加图了`);
+      showToast(`已创建「${contact.name}」`);
     } catch (err) {
       showToast(err.message);
     }
   }
 
-  document.getElementById('btn-new-person').addEventListener('click', promptCreatePerson);
-  document.getElementById('btn-quick-record-top').addEventListener('click', () => navigateTo('compose'));
   document.getElementById('unassigned-banner').addEventListener('click', () => {
     state.feedContactFilter = 'none';
     navigateTo('feed', { preserveFilter: true });
@@ -745,6 +743,18 @@
       });
       openPersonDetail(updated);
       showToast('人物信息已更新');
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  document.getElementById('btn-delete-person').addEventListener('click', async () => {
+    const p = state.currentPerson;
+    if (!p || !confirm(`删除「${p.name}」？可在回收站恢复。`)) return;
+    try {
+      await api(`/api/contacts/${p.id}`, { method: 'DELETE' });
+      navigateTo('people');
+      showToast('已删除');
     } catch (err) {
       showToast(err.message);
     }
@@ -925,7 +935,7 @@
             <div class="record-card-title">${rec.pinned ? '📌 ' : ''}${escapeHtml(rec.title)}</div>
             <span class="record-author-pill">${escapeHtml(rec.creator_name || '成员')} · ${fmtDate(rec.created_at)}</span>
           </div>
-          ${rec.note ? `<div class="record-card-note">${escapeHtml(rec.note)}</div>` : ''}
+          ${rec.note && rec.note.trim() !== rec.title ? `<div class="record-card-note">${escapeHtml(rec.note)}</div>` : ''}
           ${thumbs ? `<div class="record-thumbs">${thumbs}</div>` : ''}
           <div class="record-card-footer">
             <div class="mini-chips">${peopleHtml}${tagsHtml}</div>
@@ -1227,7 +1237,7 @@
     const file = fileInput.files && fileInput.files[0];
     const noteText = document.getElementById('compose-note').value;
     if (!file && !noteText.trim()) {
-      showToast('请先在上方文本框粘贴对话，或选择一个 .txt / .csv 文件');
+      showToast('请先粘贴对话或选择文件');
       return;
     }
     const fd = new FormData();
@@ -1337,7 +1347,7 @@
     const targetSpaceId = Number(document.getElementById('compose-space-select').value) || state.currentSpaceId;
 
     if (!state.composeFiles.length && !note && !state.composeBubbles.length) {
-      errEl.textContent = '请至少选择一张截图/照片，或写一句备注/聊天文字。';
+      errEl.textContent = '请选图片或写备注';
       errEl.classList.remove('hidden');
       return;
     }
@@ -1502,6 +1512,7 @@
               <div class="msg-meta">
                 <span>${escapeHtml(sender)}</span>
                 ${m.sent_at ? `<span>${fmtDate(m.sent_at)}</span>` : ''}
+                <button type="button" class="msg-del-link" data-edit-msg="${m.id}">编辑</button>
                 <button type="button" class="msg-del-link" data-del-msg="${m.id}">删除</button>
               </div>
               <div class="msg-bubble">${escapeHtml(m.content)}</div>
@@ -1510,6 +1521,24 @@
         `;
         })
         .join('');
+
+      timelineEl.querySelectorAll('[data-edit-msg]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const m = messages.find((x) => String(x.id) === btn.dataset.editMsg);
+          const content = prompt('编辑消息：', m.content);
+          if (content === null || !content.trim()) return;
+          try {
+            await api(`/api/messages/${m.id}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ content: content.trim() }),
+            });
+            openDetail(imp.id);
+          } catch (err) {
+            showToast(err.message);
+          }
+        });
+      });
 
       timelineEl.querySelectorAll('[data-del-msg]').forEach((btn) => {
         btn.addEventListener('click', async () => {
@@ -1709,7 +1738,7 @@
     await refreshSpaces();
     const otherSpaces = state.spaces.filter((s) => s.id !== state.currentSpaceId);
     if (!otherSpaces.length) {
-      showToast('你目前只有这一个空间，可先点左上角新建另一个共享空间');
+      showToast('没有其他空间');
       return;
     }
     state.copyContext = ctx;
@@ -1755,7 +1784,7 @@
           }
           document.getElementById('modal-copy-space').classList.add('hidden');
           await refreshSpaces();
-          showToast('已成功复制独立副本到目标空间！');
+          showToast('已复制');
         } catch (err) {
           showToast(err.message);
         }
@@ -1947,6 +1976,8 @@
       })
       .join('');
 
+    renderManageTags(sp.id);
+
     membersEl.querySelectorAll('[data-kick-user]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         if (!confirm('确定将该成员移出此共享空间吗？')) return;
@@ -1966,9 +1997,9 @@
       const statusEl = document.getElementById('manage-ocr-status');
       const local = FBIMedia.ocrQueueLength();
       statusEl.textContent =
-        `本空间截图：已完成识别 ${ocr.done} 张 · 待识别 ${ocr.pending + ocr.processing} 张${ocr.failed ? ` · 识别失败 ${ocr.failed} 张` : ''}` +
-        (local ? ` · 本机正在识别 ${local} 张（请保持页面打开）` : '') +
-        '。截图会在上传者的手机上自动识别，首次识别需下载约 20MB 中文语言包。';
+        `已识别 ${ocr.done} 张 · 待识别 ${ocr.pending + ocr.processing} 张${ocr.failed ? ` · 识别失败 ${ocr.failed} 张` : ''}` +
+        (local ? ` · 本机识别中 ${local} 张` : '') +
+        '';
     } catch (e) { /* ignore */ }
 
     // 回收站
@@ -2157,6 +2188,64 @@
     loadManageView();
     showToast('昵称已更新');
   });
+
+  document.getElementById('btn-change-password').addEventListener('click', async () => {
+    const current = prompt('当前密码：');
+    if (!current) return;
+    const next = prompt('新密码（至少 4 位）：');
+    if (!next) return;
+    try {
+      await api('/api/auth/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ current_password: current, new_password: next }),
+      });
+      showToast('密码已修改');
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  async function renderManageTags(spaceId) {
+    const el = document.getElementById('manage-tags-list');
+    const tags = await api(`/api/tags?spaceId=${spaceId}`);
+    el.innerHTML = tags.length
+      ? tags
+          .map(
+            (t) => `<span class="member-chip">#${escapeHtml(t.name)}
+              <button type="button" class="btn-icon" data-rename-tag="${t.id}" title="改名">✎</button>
+              <button type="button" class="btn-icon" data-del-tag="${t.id}" title="删除">✕</button></span>`
+          )
+          .join('')
+      : '<span class="muted small-text">暂无标签</span>';
+    const call = async (url, opts) => {
+      try {
+        await api(url, opts);
+        state.tags = await api(`/api/tags?spaceId=${spaceId}`);
+        renderManageTags(spaceId);
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+    el.querySelectorAll('[data-rename-tag]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = tags.find((x) => String(x.id) === btn.dataset.renameTag);
+        const name = prompt('标签改名：', t.name);
+        if (!name || !name.trim()) return;
+        call(`/api/tags/${t.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: name.trim() }),
+        });
+      });
+    });
+    el.querySelectorAll('[data-del-tag]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = tags.find((x) => String(x.id) === btn.dataset.delTag);
+        if (confirm(`删除标签 #${t.name}？记录本身不会被删除。`)) call(`/api/tags/${t.id}`, { method: 'DELETE' });
+      });
+    });
+  }
 
   document.getElementById('btn-logout').addEventListener('click', async () => {
     await api('/api/auth/logout', { method: 'POST' });

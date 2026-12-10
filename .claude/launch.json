@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "fbi", "runtimeExecutable": "npm", "runtimeArgs": ["start", "--", "--port", "8788"], "port": 8788 }
+  ]
+}

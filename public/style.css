@@ -1,47 +1,64 @@
+/* 机密档案风：牛皮纸底、墨蓝字、印章红 */
 :root {
-  --bg: #fbf6ee;
-  --surface: #ffffff;
-  --surface-alt: #f5ede0;
-  --border: #e7dac8;
-  --text: #27221d;
-  --muted: #82786a;
-  --primary: #92400e;
-  --primary-dark: #78350f;
-  --primary-soft: #fef3c7;
-  --on-primary: #ffffff;
-  --accent: #4f46e5;
-  --danger: #b91c1c;
-  --danger-bg: #fee2e2;
-  --warn-bg: #fef3c7;
-  --warn-text: #92400e;
-  --ok-bg: #dcfce7;
-  --ok-text: #166534;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --shadow-sm: 0 1px 3px rgba(39, 34, 29, 0.06);
-  --shadow-md: 0 4px 14px rgba(39, 34, 29, 0.09);
+  --bg: #ece3cf;
+  --surface: #fbf8f1;
+  --surface-alt: #e4d9c0;
+  --border: #cbbd9c;
+  --text: #1d2330;
+  --muted: #6d6656;
+  --primary: #22395a;
+  --primary-dark: #172840;
+  --primary-soft: #dce3ec;
+  --on-primary: #fbf8f1;
+  --accent: #b3261e;
+  --stamp: #b3261e;
+  --danger: #b3261e;
+  --danger-bg: #f6dcd6;
+  --warn-bg: #f3e6bf;
+  --warn-text: #7a5a10;
+  --ok-bg: #dde9d6;
+  --ok-text: #2f5a22;
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+  --shadow-sm: 0 1px 0 rgba(29, 35, 48, 0.08), 2px 2px 0 rgba(29, 35, 48, 0.05);
+  --shadow-md: 0 1px 0 rgba(29, 35, 48, 0.1), 4px 4px 0 rgba(29, 35, 48, 0.08);
+  --topbar-bg: #172840;
+  --topbar-text: #fbf8f1;
+  --folder: #d9c08f;
+  --folder-edge: #b89c64;
+  --folder-ink: #5c4a26;
+  --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Courier New", monospace;
   --bottom-nav-h: 64px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #16130f;
-    --surface: #211c16;
-    --surface-alt: #2b241c;
-    --border: #3b3227;
-    --text: #f3ece1;
-    --muted: #a39786;
-    --primary: #d97706;
-    --primary-dark: #b45309;
-    --primary-soft: #3b2810;
-    --on-primary: #ffffff;
-    --danger: #ef4444;
-    --danger-bg: #3b1818;
-    --warn-bg: #3a2b10;
-    --warn-text: #fbbf24;
-    --ok-bg: #143321;
-    --ok-text: #86efac;
+    --bg: #15171c;
+    --surface: #1e2129;
+    --surface-alt: #282c35;
+    --border: #3a3f4b;
+    --text: #ebe5d6;
+    --muted: #9a9483;
+    --primary: #9bb7dc;
+    --primary-dark: #b7cbe6;
+    --primary-soft: #26344a;
+    --on-primary: #15171c;
+    --stamp: #e0574d;
+    --topbar-bg: #0e1014;
+    --topbar-text: #ebe5d6;
+    --folder: #6f6146;
+    --folder-edge: #8a7a58;
+    --folder-ink: #e6d8b8;
+    --danger: #e0574d;
+    --danger-bg: #3d1f1d;
+    --warn-bg: #3a3018;
+    --warn-text: #e5c56a;
+    --ok-bg: #1f3320;
+    --ok-text: #9fd38f;
+    --shadow-sm: 0 1px 0 rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 1px 0 rgba(0, 0, 0, 0.35), 4px 4px 0 rgba(0, 0, 0, 0.25);
   }
 }
 
@@ -83,6 +100,8 @@ html, body {
 h1, h2, h3 {
   margin: 0;
   line-height: 1.3;
+  font-family: var(--font-serif);
+  letter-spacing: 0.02em;
 }
 
 h1 {
@@ -135,11 +154,12 @@ input:focus, select:focus, textarea:focus {
   gap: 6px;
   padding: 9px 15px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border);
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
@@ -166,7 +186,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .btn-outline {
-  background: var(--surface);
+  background: transparent;
   border-color: var(--primary);
   color: var(--primary);
 }
@@ -237,8 +257,9 @@ input:focus, select:focus, textarea:focus {
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 12px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
   background: var(--surface-alt);
   color: var(--muted);
 }
@@ -278,10 +299,11 @@ input:focus, select:focus, textarea:focus {
   left: 50%;
   transform: translateX(-50%);
   z-index: 4000;
-  background: rgba(30, 26, 22, 0.92);
-  color: #fff;
+  background: var(--primary-dark);
+  color: var(--on-primary);
   padding: 9px 18px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
   font-size: 14px;
   box-shadow: var(--shadow-md);
   max-width: 90vw;
@@ -298,13 +320,33 @@ input:focus, select:focus, textarea:focus {
 }
 
 .auth-card {
+  position: relative;
   width: 100%;
   max-width: 420px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 24px 22px;
+  border-top: 6px solid var(--primary);
+  border-radius: var(--radius-md);
+  padding: 26px 22px 24px;
   box-shadow: var(--shadow-md);
+}
+
+.auth-card::after {
+  content: "机密";
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  padding: 2px 10px;
+  border: 2.5px solid var(--stamp);
+  border-radius: var(--radius-sm);
+  color: var(--stamp);
+  font-family: var(--font-serif);
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: 0.3em;
+  transform: rotate(-8deg);
+  opacity: 0.85;
+  pointer-events: none;
 }
 
 .auth-brand {
@@ -345,8 +387,10 @@ input:focus, select:focus, textarea:focus {
 }
 
 .field-row label {
-  font-size: 13px;
+  font-family: var(--font-mono);
+  font-size: 12px;
   font-weight: 500;
+  letter-spacing: 0.06em;
   color: var(--muted);
 }
 
@@ -377,9 +421,8 @@ input:focus, select:focus, textarea:focus {
 }
 
 .seg-tab.is-active {
-  background: var(--surface);
-  color: var(--primary);
-  box-shadow: var(--shadow-sm);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 /* ---------- 顶部栏与空间切换胶囊 ---------- */
@@ -397,8 +440,14 @@ input:focus, select:focus, textarea:focus {
   justify-content: space-between;
   gap: 10px;
   padding: 10px 14px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: var(--topbar-bg);
+  color: var(--topbar-text);
+  border-bottom: 3px solid var(--stamp);
+}
+
+.topbar .btn-outline {
+  border-color: currentColor;
+  color: var(--topbar-text);
 }
 
 .topbar-left, .topbar-right {
@@ -412,13 +461,14 @@ input:focus, select:focus, textarea:focus {
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-alt);
-  color: var(--text);
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
   font: inherit;
-  font-weight: 600;
-  font-size: 14.5px;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 15px;
   cursor: pointer;
   max-width: 220px;
 }
@@ -430,8 +480,9 @@ input:focus, select:focus, textarea:focus {
 }
 
 .space-pill-count {
-  font-size: 12px;
-  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  opacity: 0.7;
   font-weight: 500;
 }
 
@@ -446,6 +497,7 @@ input:focus, select:focus, textarea:focus {
   font-weight: 700;
   font-size: 13px;
   flex-shrink: 0;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
 }
 
 .desktop-nav {
@@ -456,7 +508,8 @@ input:focus, select:focus, textarea:focus {
 .navbtn {
   border: none;
   background: transparent;
-  color: var(--muted);
+  color: inherit;
+  opacity: 0.75;
   padding: 7px 13px;
   border-radius: var(--radius-sm);
   font: inherit;
@@ -465,14 +518,16 @@ input:focus, select:focus, textarea:focus {
 }
 
 .navbtn.is-active {
-  background: var(--surface-alt);
-  color: var(--primary);
-  font-weight: 600;
+  opacity: 1;
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 var(--stamp);
+  border-radius: 0;
 }
 
 .navbtn-accent {
-  background: var(--primary);
-  color: var(--on-primary) !important;
+  opacity: 1;
+  background: var(--stamp);
+  color: #fff !important;
 }
 
 /* ---------- 手机底部导航栏 ---------- */
@@ -507,15 +562,16 @@ input:focus, select:focus, textarea:focus {
 
 .tab-item.is-active {
   color: var(--primary);
-  font-weight: 600;
+  font-weight: 700;
+  box-shadow: inset 0 2px 0 var(--stamp);
 }
 
 .tab-item-plus .plus-circle {
   width: 34px;
   height: 34px;
-  border-radius: 50%;
-  background: var(--primary);
-  color: var(--on-primary);
+  border-radius: var(--radius-sm);
+  background: var(--stamp);
+  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -559,7 +615,9 @@ input:focus, select:focus, textarea:focus {
 
 .subtitle {
   color: var(--muted);
-  font-size: 13.5px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
 }
 
 .header-actions {
@@ -571,7 +629,9 @@ input:focus, select:focus, textarea:focus {
 .people-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  gap: 22px 12px;
+  padding-top: 10px;
+  counter-reset: file;
 }
 
 @media (min-width: 600px) {
@@ -587,10 +647,11 @@ input:focus, select:focus, textarea:focus {
 }
 
 .person-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  overflow: hidden;
+  position: relative;
+  background: var(--folder);
+  border: 1px solid var(--folder-edge);
+  border-radius: 0 var(--radius-md) var(--radius-md) var(--radius-md);
+  padding: 6px 6px 0;
   cursor: pointer;
   box-shadow: var(--shadow-sm);
   display: flex;
@@ -603,9 +664,24 @@ input:focus, select:focus, textarea:focus {
   box-shadow: var(--shadow-md);
 }
 
+/* 档案夹上方的小耳朵 */
+.person-card::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: -1px;
+  width: 44%;
+  height: 11px;
+  background: inherit;
+  border: 1px solid var(--folder-edge);
+  border-bottom: none;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
 .person-card-cover {
   aspect-ratio: 4 / 3;
-  background: var(--surface-alt);
+  background: var(--surface);
+  border-radius: var(--radius-sm);
   position: relative;
   display: flex;
   align-items: center;
@@ -632,31 +708,51 @@ input:focus, select:focus, textarea:focus {
 }
 
 .person-card-body {
-  padding: 10px 12px;
+  padding: 8px 6px 10px;
+  color: var(--text);
+}
+
+.person-card-body::before {
+  counter-increment: file;
+  content: "FILE No." counter(file, decimal-leading-zero);
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--folder-ink);
 }
 
 .person-card-name {
-  font-weight: 700;
-  font-size: 15.5px;
+  font-family: var(--font-serif);
+  font-weight: 900;
+  font-size: 17px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .person-card-meta {
-  font-size: 12px;
-  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--folder-ink);
   margin-top: 2px;
 }
 
 .person-card-add {
-  border-style: dashed;
+  background: transparent;
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: none;
   align-items: center;
   justify-content: center;
   min-height: 150px;
-  color: var(--primary);
+  color: var(--muted);
   font-weight: 600;
   gap: 6px;
+}
+
+.person-card-add::before {
+  display: none;
 }
 
 .unassigned-card {
@@ -673,8 +769,10 @@ input:focus, select:focus, textarea:focus {
 
 /* ---------- 单个人物专属主页 ---------- */
 .person-hero {
+  position: relative;
   background: var(--surface);
   border: 1px solid var(--border);
+  border-left: 6px solid var(--folder);
   border-radius: var(--radius-md);
   padding: 14px;
   margin-bottom: 14px;
@@ -752,7 +850,7 @@ input:focus, select:focus, textarea:focus {
   background: var(--surface);
   color: var(--text);
   padding: 5px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   font-size: 13px;
   white-space: nowrap;
   cursor: pointer;
@@ -774,7 +872,8 @@ input:focus, select:focus, textarea:focus {
 .record-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-left: 3px solid var(--stamp);
+  border-radius: var(--radius-sm);
   padding: 14px;
   box-shadow: var(--shadow-sm);
   cursor: pointer;
@@ -788,16 +887,15 @@ input:focus, select:focus, textarea:focus {
 }
 
 .record-card-title {
-  font-size: 16px;
-  font-weight: 600;
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  font-weight: 700;
 }
 
 .record-author-pill {
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   color: var(--muted);
-  background: var(--surface-alt);
-  padding: 2px 8px;
-  border-radius: 999px;
   white-space: nowrap;
 }
 
@@ -852,7 +950,7 @@ input:focus, select:focus, textarea:focus {
   color: #fff;
   font-size: 10.5px;
   padding: 1px 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   max-width: calc(100% - 8px);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -875,9 +973,10 @@ input:focus, select:focus, textarea:focus {
 }
 
 .mini-chip {
-  font-size: 12px;
-  padding: 2px 8px;
-  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
   background: var(--surface-alt);
   color: var(--text);
 }
@@ -1064,7 +1163,7 @@ input:focus, select:focus, textarea:focus {
   background: var(--surface-alt);
   color: var(--text);
   padding: 6px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   font: inherit;
   font-size: 13.5px;
   cursor: pointer;
@@ -1462,7 +1561,7 @@ mark {
   align-items: center;
   gap: 6px;
   padding: 4px 10px 4px 5px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--surface-alt);
   font-size: 13px;
 }
@@ -1641,7 +1740,7 @@ mark {
   background: rgba(255, 255, 255, 0.1);
   color: #fff;
   padding: 5px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   font: inherit;
   font-size: 12.5px;
   cursor: pointer;
@@ -1672,7 +1771,7 @@ mark {
   border: 1px solid #fcd34d;
   background: rgba(0, 0, 0, 0.25);
   color: #fef3c7;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   padding: 3px 10px;
   font-size: 12px;
   cursor: pointer;
@@ -1793,4 +1892,35 @@ mark {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+/* 顶栏左侧的 FBI 字标 */
+.topbar-left::before {
+  content: "FBI";
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  padding: 3px 6px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-sm);
+}
+
+/* 窄屏顶栏不能超宽：空间名可省略，邀请按钮收紧 */
+.topbar-left {
+  min-width: 0;
+  flex: 1;
+}
+
+.space-pill {
+  min-width: 0;
+}
+
+.space-pill-count {
+  white-space: nowrap;
+}
+
+.topbar .btn {
+  letter-spacing: 0;
+  padding: 5px 9px;
 }
