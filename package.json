@@ -3,18 +3,21 @@
   "version": "2.0.0",
   "description": "FBI — 多空间好友共享聊天与截图情报库（手机优先 · 聚会秒翻）",
   "private": true,
-  "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "test": "node --test test/fbi.test.js"
+    "start": "wrangler d1 migrations apply DB --local && wrangler dev",
+    "test": "node --test test/fbi.test.cjs",
+    "deploy": "wrangler deploy && wrangler d1 migrations apply DB --remote"
   },
   "dependencies": {
-    "adm-zip": "^0.5.16",
-    "archiver": "^7.0.1",
-    "better-sqlite3": "^11.3.0",
-    "express": "^4.19.2",
-    "multer": "^1.4.5-lts.1",
-    "sharp": "^0.33.5",
-    "tesseract.js": "^5.1.1"
-  }
+    "fflate": "^0.8.4",
+    "hono": "^5.0.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.172.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261207.1": true
+  },
+  "type": "module"
 }

@@ -337,6 +337,8 @@
 
     renderTopbar();
     navigateTo('people');
+    // 接着在本机识别自己之前上传、还没识别完的截图
+    FBIMedia.resumeOcr(state.spaces.map((s) => s.id));
   }
 
   // ---------- 顶栏与空间切换 ----------
@@ -1358,9 +1360,15 @@
         fd.append('messages_json', JSON.stringify(state.composeBubbles));
       }
 
-      state.composeFiles.forEach((item) => fd.append('photos', item.file));
+      const prepared = await FBIMedia.prepareAll(
+        state.composeFiles.map((item) => item.file),
+        (i, n) => { saveBtn.textContent = `压缩图片 ${i}/${n}…`; }
+      );
+      FBIMedia.appendPhotos(fd, prepared);
+      saveBtn.textContent = '上传中…';
 
       const created = await api('/api/records', { method: 'POST', body: fd });
+      FBIMedia.ocrAfterUpload(created.photos, prepared);
       clearComposeFiles();
       await refreshSpaces();
       showToast('已保存！');
@@ -1640,14 +1648,18 @@
     if (!state.currentDetail || !detailPhotoInput.files.length) return;
     const hint = document.getElementById('detail-uploading-hint');
     hint.classList.remove('hidden');
-    const fd = new FormData();
-    Array.from(detailPhotoInput.files).forEach((f) => fd.append('photos', f));
+    const files = Array.from(detailPhotoInput.files);
     detailPhotoInput.value = '';
     try {
+      const prepared = await FBIMedia.prepareAll(files, (i, n) => { hint.textContent = `压缩图片 ${i}/${n}…`; });
+      hint.textContent = '上传中…';
+      const fd = new FormData();
+      FBIMedia.appendPhotos(fd, prepared);
       const res = await api(`/api/imports/${state.currentDetail.import.id}/photos`, {
         method: 'POST',
         body: fd,
       });
+      FBIMedia.ocrAfterUpload(res.photos, prepared);
       await openDetail(state.currentDetail.import.id);
       showToast(`成功追加 ${res.added} 张截图`);
     } catch (err) {
@@ -1915,7 +1927,6 @@
 
     document.getElementById('btn-manage-invite').classList.toggle('hidden', sp.is_personal);
     document.getElementById('btn-leave-space').classList.toggle('hidden', sp.is_personal);
-    document.getElementById('btn-export-space-zip').href = `/api/spaces/${sp.id}/export.zip`;
 
     const isOwner = sp.created_by === state.user.id || state.user.is_admin;
     document.getElementById('btn-leave-space').textContent = isOwner
@@ -1953,11 +1964,11 @@
     try {
       const ocr = await api(`/api/ocr/stats?spaceId=${sp.id}`);
       const statusEl = document.getElementById('manage-ocr-status');
-      if (ocr.disabled) {
-        statusEl.textContent = '当前服务器已通过环境变量关闭后台 OCR。';
-      } else {
-        statusEl.textContent = `本空间截图：已完成识别 ${ocr.done} 张 · 排队/识别中 ${ocr.pending + ocr.processing} 张${ocr.failed ? ` · 待重试 ${ocr.failed} 张` : ''}`;
-      }
+      const local = FBIMedia.ocrQueueLength();
+      statusEl.textContent =
+        `本空间截图：已完成识别 ${ocr.done} 张 · 待识别 ${ocr.pending + ocr.processing} 张${ocr.failed ? ` · 识别失败 ${ocr.failed} 张` : ''}` +
+        (local ? ` · 本机正在识别 ${local} 张（请保持页面打开）` : '') +
+        '。截图会在上传者的手机上自动识别，首次识别需下载约 20MB 中文语言包。';
     } catch (e) { /* ignore */ }
 
     // 回收站
@@ -2006,8 +2017,41 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ space_id: state.currentSpaceId }),
     });
-    showToast(`已将 ${res.queued} 张截图加入后台识别队列`);
+    const count = await FBIMedia.resumeOcr([state.currentSpaceId], true);
+    showToast(count ? `开始在本机识别 ${count} 张截图，请保持页面打开` : '没有需要识别的截图');
     loadManageView();
+  });
+
+  async function runZipExport(btn, opts) {
+    const label = btn.textContent;
+    btn.disabled = true;
+    try {
+      await FBIMedia.exportZip({ ...opts, onProgress: (msg) => { btn.textContent = msg; } });
+      showToast('备份已下载');
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = label;
+    }
+  }
+
+  document.getElementById('btn-export-space-zip').addEventListener('click', (e) => {
+    const sp = getCurrentSpace();
+    if (!sp) return;
+    runZipExport(e.currentTarget, {
+      jsonUrl: `/api/spaces/${sp.id}/export.json`,
+      photoUrl: (name) => `/api/photos/file/${encodeURIComponent(name)}`,
+      filename: `fbi-space-${sp.id}-${Date.now()}.zip`,
+    });
+  });
+
+  document.getElementById('btn-export-full-zip').addEventListener('click', (e) => {
+    runZipExport(e.currentTarget, {
+      jsonUrl: '/api/backup/export.json',
+      photoUrl: (name) => `/api/backup/photo/${encodeURIComponent(name)}`,
+      filename: `fbi-full-backup-${Date.now()}.zip`,
+    });
   });
 
   document.getElementById('input-restore-zip').addEventListener('change', async (e) => {
@@ -2017,12 +2061,9 @@
       e.target.value = '';
       return;
     }
-    const fd = new FormData();
-    fd.append('file', file);
     e.target.value = '';
     try {
-      showToast('正在恢复备份包，请稍候…', 6000);
-      const res = await api('/api/backup/import', { method: 'POST', body: fd });
+      const res = await FBIMedia.restoreZip(file, (msg) => showToast(msg + '（请保持页面打开）', 60000));
       await refreshSpaces();
       if (res.spaceId) saveSelectedSpace(res.spaceId);
       renderTopbar();

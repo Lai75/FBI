@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fbi",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  // 前端静态文件；/api/* 没有对应文件，会交给 Worker 处理
+  "assets": { "directory": "./public" },
+  // D1 和 KV 不写 id：第一次部署时 wrangler 会按名字自动创建
+  "d1_databases": [
+    { "binding": "DB", "database_name": "fbi", "migrations_dir": "migrations" }
+  ],
+  "kv_namespaces": [{ "binding": "PHOTOS" }],
+  // 每天凌晨 3 点 (UTC) 清理回收站里超过 30 天的记录和过期登录
+  "triggers": { "crons": ["0 3 * * *"] },
+  "observability": { "enabled": true }
+}

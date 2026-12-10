@@ -10,7 +10,7 @@ const INLINE_RE = /^\[?(\d{4}[-/]\d{1,2}[-/]\d{1,2}[ T]\d{1,2}:\d{2}(?::\d{2})?)
 const LOOSE_DIALOGUE_RE = /^([^\s:：[\]]{1,24})\s*[:：]\s*(.+)$/;
 
 function decodeTextBuffer(buffer) {
-  if (!Buffer.isBuffer(buffer)) return String(buffer || '');
+  if (!(buffer instanceof Uint8Array)) return String(buffer || '');
   // Strip UTF-8 BOM
   let buf = buffer;
   if (buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) {
@@ -22,7 +22,7 @@ function decodeTextBuffer(buffer) {
     try {
       return new TextDecoder('gb18030', { fatal: false }).decode(buf);
     } catch (e2) {
-      return buf.toString('utf-8');
+      return new TextDecoder('utf-8').decode(buf);
     }
   }
 }
@@ -263,4 +263,4 @@ function parseChatText({ text, filename = '' }) {
   return parseGenericLines(lines);
 }
 
-module.exports = { parseChatText, toISO, decodeTextBuffer };
+export { parseChatText, toISO, decodeTextBuffer };

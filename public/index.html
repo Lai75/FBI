@@ -472,7 +472,7 @@
           <div class="manage-actions-wrap">
             <button type="button" id="btn-manage-invite" class="btn btn-primary btn-sm">+ 生成邀请链接拉好友</button>
             <button type="button" id="btn-manage-rename-space" class="btn btn-outline btn-sm">空间改名</button>
-            <a id="btn-export-space-zip" class="btn btn-outline btn-sm" href="#">导出本空间 ZIP (含原图)</a>
+            <button type="button" id="btn-export-space-zip" class="btn btn-outline btn-sm">导出本空间 ZIP (含原图)</button>
             <button type="button" id="btn-leave-space" class="btn btn-danger btn-sm hidden">退出/解散该共享空间</button>
           </div>
         </div>
@@ -480,7 +480,7 @@
         <!-- 截图离线 OCR 状态卡片 -->
         <div class="manage-card">
           <div class="manage-card-head">
-            <h2>截图文字识别（离线 OCR）</h2>
+            <h2>截图文字识别（在手机上识别）</h2>
             <button type="button" id="btn-ocr-retry" class="btn btn-xs btn-outline">重新扫描未识别图片</button>
           </div>
           <p id="manage-ocr-status" class="muted small-text">正在读取识别状态…</p>
@@ -494,7 +494,7 @@
           </div>
           <p class="muted small-text">打包下载所有用户、全部共享空间及所有聊天截图原图，换云服务器时可一键无损恢复。</p>
           <div class="manage-actions-wrap">
-            <a href="/api/backup/export.zip" class="btn btn-primary btn-sm">下载全站完整备份 (.zip)</a>
+            <button type="button" id="btn-export-full-zip" class="btn btn-primary btn-sm">下载全站完整备份 (.zip)</button>
             <label class="btn btn-outline btn-sm file-btn">
               从 .zip 备份恢复
               <input type="file" id="input-restore-zip" accept=".zip" class="sr-only" />
@@ -665,6 +665,7 @@
     </div>
   </div>
 
+  <script src="/media.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>
