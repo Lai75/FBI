@@ -1597,6 +1597,32 @@ mark {
   border-radius: var(--radius-md);
 }
 
+/* ---------- 人物日记 ---------- */
+.diary-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.diary-card {
+  cursor: default;
+}
+
+.diary-text {
+  margin-top: 6px;
+  font-size: 15px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.diary-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 6px;
+}
+
 /* 弹窗 Modal */
 .modal-backdrop {
   position: fixed;

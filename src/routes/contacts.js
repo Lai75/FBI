@@ -139,6 +139,63 @@ people.delete('/contacts/:id/purge', async (c) => {
   return c.json({ ok: true });
 });
 
+// ---------- 日记（空间成员都能看，只能改自己写的） ----------
+
+function validDate(s) {
+  const d = new Date(s + 'T00:00:00Z');
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(d) && d.toISOString().slice(0, 10) === s;
+}
+
+people.get('/contacts/:id/diary', async (c) => {
+  const contact = await loadContact(c, 'AND deleted_at IS NULL');
+  if (!contact) return c.json({ error: '未找到该人物。' }, 404);
+  return c.json(
+    await all(
+      c.env.DB,
+      `SELECT d.id, d.user_id, u.display_name AS author_name, d.entry_date, d.content, d.updated_at
+       FROM diary_entries d JOIN users u ON u.id = d.user_id
+       WHERE d.contact_id = ? ORDER BY d.entry_date DESC, d.id DESC`,
+      contact.id
+    )
+  );
+});
+
+people.put('/contacts/:id/diary/:date', async (c) => {
+  const contact = await loadContact(c, 'AND deleted_at IS NULL');
+  if (!contact) return c.json({ error: '未找到该人物。' }, 404);
+  const date = c.req.param('date');
+  if (!validDate(date)) return c.json({ error: '日期不正确。' }, 400);
+  const content = String((await jsonBody(c)).content || '').trim();
+  if (!content) return c.json({ error: '日记不能为空。' }, 400);
+  if (content.length > 10000) return c.json({ error: '日记不能超过 10000 字。' }, 400);
+  const ts = nowISO();
+  await run(
+    c.env.DB,
+    `INSERT INTO diary_entries (contact_id, user_id, entry_date, content, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(contact_id, user_id, entry_date) DO UPDATE SET content = excluded.content, updated_at = excluded.updated_at`,
+    contact.id,
+    c.get('user').id,
+    date,
+    content,
+    ts,
+    ts
+  );
+  return c.json({ ok: true });
+});
+
+people.delete('/contacts/:id/diary/:date', async (c) => {
+  const contact = await loadContact(c, 'AND deleted_at IS NULL');
+  if (!contact) return c.json({ error: '未找到该人物。' }, 404);
+  await run(
+    c.env.DB,
+    `DELETE FROM diary_entries WHERE contact_id = ? AND user_id = ? AND entry_date = ?`,
+    contact.id,
+    c.get('user').id,
+    c.req.param('date')
+  );
+  return c.json({ ok: true });
+});
+
 // ---------- 标签 ----------
 
 people.get('/tags', async (c) => {

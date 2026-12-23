@@ -13,7 +13,8 @@
 
     // 单个人物详情状态
     currentPerson: null,
-    personTab: 'records', // 'records' | 'photos'
+    personTab: 'records', // 'records' | 'photos' | 'diary'
+    diary: [],
     personTagFilter: '',
     personPhotos: [],
     selectingPhotos: false,
@@ -715,7 +716,9 @@
       : '';
     document.getElementById('btn-add-for-person').textContent = `+ 添加关于「${latest.name}」的截图 / 聊天记录`;
 
-    await loadPersonContent();
+    setDiaryDate(todayLocal(), []);
+    document.getElementById('diary-list').innerHTML = '';
+    await Promise.all([loadPersonContent(), loadDiary(true)]);
   }
 
   document.getElementById('btn-back-people').addEventListener('click', () => navigateTo('people'));
@@ -774,7 +777,10 @@
       btn.classList.toggle('is-active', btn.dataset.personTab === state.personTab);
     });
     const isPhotos = state.personTab === 'photos';
-    document.getElementById('person-records-list').classList.toggle('hidden', isPhotos);
+    const isDiary = state.personTab === 'diary';
+    document.getElementById('person-records-list').classList.toggle('hidden', isPhotos || isDiary);
+    document.getElementById('person-tag-chips').classList.toggle('hidden', isDiary);
+    document.getElementById('person-diary').classList.toggle('hidden', !isDiary);
     document.getElementById('person-photos-grid').classList.toggle('hidden', !isPhotos);
     document
       .getElementById('btn-toggle-select-photos')
@@ -896,6 +902,119 @@
       contactNames: state.currentPerson ? [state.currentPerson.name] : [],
       title: state.currentPerson ? `关于 ${state.currentPerson.name} 的精选截图` : '',
     });
+  });
+
+  // ---------- 人物日记 ----------
+  const diaryDateEl = document.getElementById('diary-date');
+  const diaryContentEl = document.getElementById('diary-content');
+  let diaryDate = '';
+  let diarySaved = ''; // 当前日期已保存的内容，用来判断有没有未保存的修改
+
+  function todayLocal() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function setDiaryDate(date, entries = state.diary) {
+    const mine = entries.find((d) => d.user_id === state.user.id && d.entry_date === date);
+    state.diary = entries;
+    diaryDate = date;
+    diarySaved = mine ? mine.content : '';
+    diaryDateEl.value = date;
+    diaryContentEl.value = diarySaved;
+  }
+
+  function switchDiaryDate(date) {
+    if (diaryContentEl.value.trim() !== diarySaved && !confirm('放弃未保存的内容？')) {
+      diaryDateEl.value = diaryDate;
+      return false;
+    }
+    setDiaryDate(date);
+    return true;
+  }
+
+  async function loadDiary(keepDraft = false) {
+    const p = state.currentPerson;
+    try {
+      const entries = await api(`/api/contacts/${p.id}/diary`);
+      if (state.currentPerson !== p) return;
+      // 载入期间已经开始写了就别覆盖
+      if (keepDraft && diaryContentEl.value) state.diary = entries;
+      else setDiaryDate(diaryDate, entries);
+      renderDiary();
+    } catch (err) {
+      showToast(err.message);
+    }
+  }
+
+  function renderDiary() {
+    const listEl = document.getElementById('diary-list');
+    if (!state.diary.length) {
+      listEl.innerHTML = '<div class="empty-state">还没有日记</div>';
+      return;
+    }
+    listEl.innerHTML = state.diary
+      .map(
+        (d) => `
+        <article class="record-card diary-card">
+          <div class="record-card-top">
+            <div class="record-card-title">${escapeHtml(d.entry_date)}</div>
+            <span class="record-author-pill">${escapeHtml(d.author_name)}</span>
+          </div>
+          <div class="diary-text">${escapeHtml(d.content)}</div>
+          ${
+            d.user_id === state.user.id
+              ? `<div class="diary-actions">
+                  <button type="button" class="btn btn-ghost btn-xs" data-edit-diary="${escapeHtml(d.entry_date)}">编辑</button>
+                  <button type="button" class="btn btn-ghost btn-xs" data-del-diary="${escapeHtml(d.entry_date)}">删除</button>
+                </div>`
+              : ''
+          }
+        </article>`
+      )
+      .join('');
+    listEl.querySelectorAll('[data-edit-diary]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (switchDiaryDate(btn.dataset.editDiary)) diaryContentEl.focus();
+      });
+    });
+    listEl.querySelectorAll('[data-del-diary]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const date = btn.dataset.delDiary;
+        if (!confirm(`删除 ${date} 的日记？不能恢复。`)) return;
+        try {
+          await api(`/api/contacts/${state.currentPerson.id}/diary/${date}`, { method: 'DELETE' });
+          await loadDiary(date !== diaryDate);
+          showToast('已删除');
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    });
+  }
+
+  diaryDateEl.addEventListener('change', () => {
+    if (diaryDateEl.value) switchDiaryDate(diaryDateEl.value);
+    else diaryDateEl.value = diaryDate;
+  });
+
+  document.getElementById('form-diary').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    try {
+      await api(`/api/contacts/${state.currentPerson.id}/diary/${diaryDate}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: diaryContentEl.value }),
+      });
+      await loadDiary();
+      showToast('已保存');
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   // ---------- 通用记录卡片渲染 ----------

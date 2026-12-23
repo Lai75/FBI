@@ -179,8 +179,9 @@
 
         <div class="toolbar-row">
           <div class="seg-tabs seg-tabs-inline">
-            <button type="button" class="seg-tab is-active" data-person-tab="records">档案记录</button>
-            <button type="button" class="seg-tab" data-person-tab="photos">纯图片墙</button>
+            <button type="button" class="seg-tab is-active" data-person-tab="records">记录</button>
+            <button type="button" class="seg-tab" data-person-tab="photos">图片</button>
+            <button type="button" class="seg-tab" data-person-tab="diary">日记</button>
           </div>
           <button type="button" id="btn-toggle-select-photos" class="btn btn-sm btn-outline hidden">挑图传阅 / 转存</button>
         </div>
@@ -198,6 +199,14 @@
         <div id="person-tag-chips" class="chip-scroll"></div>
         <div id="person-records-list" class="feed-list"></div>
         <div id="person-photos-grid" class="album-photo-grid hidden"></div>
+        <div id="person-diary" class="hidden">
+          <form id="form-diary" class="diary-form">
+            <input type="date" id="diary-date" aria-label="日期" required />
+            <textarea id="diary-content" rows="5" maxlength="10000" aria-label="日记" placeholder="今天…" required></textarea>
+            <button type="submit" class="btn btn-primary">保存</button>
+          </form>
+          <div id="diary-list" class="feed-list"></div>
+        </div>
       </section>
 
       <!-- 视图 2：最新动态（本空间全部记录时间流） -->

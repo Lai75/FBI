@@ -40,6 +40,7 @@ const FULL_TABLES = {
     'id', 'import_id', 'seq', 'filename', 'stored_name', 'thumb_name', 'mime_type', 'size', 'width', 'height',
     'caption', 'ocr_text', 'ocr_status', 'uploaded_by', 'created_at', 'deleted_at',
   ],
+  diary_entries: ['id', 'contact_id', 'user_id', 'entry_date', 'content', 'created_at', 'updated_at'],
 };
 
 // 一行行数组 → INSERT … SELECT json_extract(value,'$[i]') FROM json_each(?)
@@ -61,7 +62,7 @@ backup.get('/spaces/:id/export.json', requireAuth, async (c) => {
   if (!space) return c.json({ error: '空间不存在。' }, 404);
 
   const live = `SELECT id FROM imports WHERE space_id = ? AND deleted_at IS NULL`;
-  const [contacts, tags, imports, impContacts, impTags, messages, photos] = await db.batch([
+  const [contacts, tags, imports, impContacts, impTags, messages, photos, diary] = await db.batch([
     stmt(db, `SELECT id, name, alias, avatar_color, created_at FROM contacts WHERE space_id = ? AND deleted_at IS NULL`, spaceId),
     stmt(db, `SELECT id, name, created_at FROM tags WHERE space_id = ?`, spaceId),
     stmt(db, `SELECT * FROM imports WHERE space_id = ? AND deleted_at IS NULL ORDER BY created_at ASC`, spaceId),
@@ -81,6 +82,13 @@ backup.get('/spaces/:id/export.json', requireAuth, async (c) => {
       db,
       `SELECT import_id, seq, filename, stored_name, mime_type, size, width, height, caption, ocr_text, created_at
        FROM photos WHERE import_id IN (${live}) AND deleted_at IS NULL ORDER BY import_id, seq ASC`,
+      spaceId
+    ),
+    stmt(
+      db,
+      `SELECT c.name AS contact_name, u.username AS author, u.display_name AS author_name, d.entry_date, d.content, d.created_at
+       FROM diary_entries d JOIN contacts c ON c.id = d.contact_id JOIN users u ON u.id = d.user_id
+       WHERE c.space_id = ? AND c.deleted_at IS NULL ORDER BY d.entry_date, d.id`,
       spaceId
     ),
   ]);
@@ -111,6 +119,7 @@ backup.get('/spaces/:id/export.json', requireAuth, async (c) => {
       messages: mMap.get(imp.id) || [],
       photos: pMap.get(imp.id) || [],
     })),
+    diary: diary.results,
   });
 });
 
@@ -267,6 +276,18 @@ backup.post('/backup/restore', requireAdmin, async (c) => {
       (imp.messages || []).forEach((m, seq) => msgs.push({ idx, seq, ...m }));
       (imp.photos || []).forEach((p, seq) => photos.push({ idx, seq, ...remap(p) }));
     });
+    // 恢复后日记都归站长；同一人物同一天有多人写的，合并成一篇并标出作者
+    const diary = new Map();
+    (Array.isArray(data.diary) ? data.diary : []).forEach((d) => {
+      const name = String(d.contact_name || '').trim();
+      if (!name || !d.entry_date || !d.content) return;
+      if (!contactNames.has(name.toLowerCase())) contactNames.set(name.toLowerCase(), { name, alias: null });
+      const key = `${name.toLowerCase()}|${d.entry_date}`;
+      const text = d.author === me.username ? d.content : `${d.author_name || d.author || '成员'}：${d.content}`;
+      const hit = diary.get(key);
+      if (hit) hit.content += `\n\n${text}`;
+      else diary.set(key, { contact_id: name, entry_date: d.entry_date, content: text, created_at: d.created_at || ts, updated_at: ts });
+    });
     const tagNames = [...new Map(tagLinks.map((t) => [t.name.toLowerCase(), t.name])).values()];
     const byMarker = (alias) => `(SELECT id FROM imports WHERE status = '${marker}' || ${alias})`;
 
@@ -352,6 +373,16 @@ backup.post('/backup/restore', requireAdmin, async (c) => {
           created_at: p.created_at || ts,
         })),
         { import_id: byMarker(`json_extract(value, '$[0]')`), uploaded_by: String(me.id) }
+      ),
+      ...insertRowsStmts(
+        db,
+        'diary_entries',
+        ['contact_id', 'entry_date', 'content', 'created_at', 'updated_at', 'user_id'],
+        [...diary.values()],
+        {
+          contact_id: `(SELECT id FROM contacts WHERE space_id = ${spaceId} AND name = json_extract(value, '$[0]') COLLATE NOCASE)`,
+          user_id: String(me.id),
+        }
       ),
       stmt(
         db,

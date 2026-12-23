@@ -306,6 +306,21 @@ test('2. 站长初始化、邀请制注册、多空间、照片、OCR、搜索�
   assert.equal(wallCopy.body.copied, 1);
 
   // 导出
+  // 人物日记：每人每天一篇，空间成员可见，只能改自己的
+  const diaryUrl = `/api/contacts/${people.body[0].id}/diary`;
+  assert.equal((await lai.req(`${diaryUrl}/2026-12-20`, { method: 'PUT', json: { content: '初稿' } })).status, 200);
+  assert.equal((await lai.req(`${diaryUrl}/2026-12-20`, { method: 'PUT', json: { content: '今天很开心' } })).status, 200);
+  assert.equal((await friendA.req(`${diaryUrl}/2026-12-20`, { method: 'PUT', json: { content: '我也觉得' } })).status, 200);
+  assert.equal((await lai.req(`${diaryUrl}/2026-12-21`, { method: 'PUT', json: { content: '要删的' } })).status, 200);
+  await friendA.req(`${diaryUrl}/2026-12-21`, { method: 'DELETE' });
+  assert.equal((await lai.req(diaryUrl)).body.length, 3, '不能删别人的日记');
+  await lai.req(`${diaryUrl}/2026-12-21`, { method: 'DELETE' });
+  assert.deepEqual((await friendA.req(diaryUrl)).body.map((d) => d.content).sort(), ['今天很开心', '我也觉得'].sort());
+  assert.equal((await lai.req(`${diaryUrl}/2026-02-30`, { method: 'PUT', json: { content: 'x' } })).status, 400);
+  assert.equal((await lai.req(`${diaryUrl}/2026-12-20`, { method: 'PUT', json: { content: ' ' } })).status, 400);
+  assert.equal((await friendC.req(diaryUrl)).status, 404);
+  assert.equal((await friendC.req(`${diaryUrl}/2026-12-20`, { method: 'PUT', json: { content: 'x' } })).status, 404);
+
   const spaceExport = await friendA.req(`/api/spaces/${squadSpaceId}/export.json`);
   assert.equal(spaceExport.status, 200);
   assert.equal(spaceExport.body.format, 'fbi-space-v2');
@@ -357,6 +372,7 @@ test('2. 站长初始化、邀请制注册、多空间、照片、OCR、搜索�
   const restoredDetail = await friendA.req(`/api/imports/${sharedRecordId}`);
   assert.equal(restoredDetail.status, 200);
   assert.equal(restoredDetail.body.photos.length, 3);
+  assert.equal((await friendA.req(diaryUrl)).body.length, 2, '全站恢复后日记还在');
   assert.equal(restoredDetail.body.photos[0].stored_name, fullMap[squadPhotoStored].stored_name);
   assert.equal((await friendA.req(`/api/photos/file/${restoredDetail.body.photos[0].stored_name}`)).status, 200);
   const afterRestoreSearch = await lai.req(`/api/search?spaceId=${laiPersonalSpaceId}&q=${encodeURIComponent('海底捞')}`);
@@ -378,6 +394,11 @@ test('2. 站长初始化、邀请制注册、多空间、照片、OCR、搜索�
   assert.equal(newSpaceList.body[0].contacts.length, 2);
   assert.equal(newSpaceList.body[0].contact_name, '目标人物X');
   assert.equal(newSpaceList.body[0].tags.length, 2);
+  const restoredPeople = (await lai.req(`/api/contacts?spaceId=${spaceRestore.body.spaceId}`)).body;
+  const restoredPerson = restoredPeople.find((p) => p.name === people.body[0].name);
+  const restoredDiary = (await lai.req(`/api/contacts/${restoredPerson.id}/diary`)).body;
+  assert.equal(restoredDiary.length, 1, '同一天多人的日记合并成一篇');
+  assert.ok(restoredDiary[0].content.includes('今天很开心') && restoredDiary[0].content.includes('我也觉得'));
 
   // 每日定时清理（Cron）能正常跑完
   const cron = await fetch(baseUrl + '/cdn-cgi/handler/scheduled?cron=' + encodeURIComponent('0 3 * * *'));
